@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shally Reads Tarot</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0b08;
+    --parchment: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --ember: #8b2e0f;
+    --smoke: #2a2420;
+    --mist: #9a9088;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–ink);
+color: var(–parchment);
+font-family: ‘Cormorant Garamond’, Georgia, serif;
+font-size: 18px;
+overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+pointer-events: none;
+z-index: 0;
+opacity: 0.4;
+}
+
+/* ── HERO ── */
+.hero {
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 60px 24px;
+position: relative;
+background: radial-gradient(ellipse at 50% 30%, #1e1208 0%, var(–ink) 70%);
+}
+
+.hero::after {
+content: ‘’;
+position: absolute;
+bottom: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+}
+
+.eyebrow {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+letter-spacing: 0.3em;
+color: var(–gold);
+text-transform: uppercase;
+opacity: 0;
+animation: fadeUp 0.8s ease 0.2s forwards;
+margin-bottom: 28px;
+}
+
+.hero h1 {
+font-size: clamp(52px, 12vw, 110px);
+font-weight: 300;
+line-height: 0.95;
+letter-spacing: -0.02em;
+opacity: 0;
+animation: fadeUp 0.9s ease 0.4s forwards;
+margin-bottom: 8px;
+}
+
+.hero h1 em {
+font-style: italic;
+color: var(–gold-light);
+}
+
+.hero-sub {
+font-size: clamp(18px, 3vw, 24px);
+font-weight: 300;
+font-style: italic;
+color: var(–mist);
+max-width: 520px;
+line-height: 1.5;
+opacity: 0;
+animation: fadeUp 0.9s ease 0.6s forwards;
+margin-top: 24px;
+margin-bottom: 48px;
+}
+
+.hero-cta {
+opacity: 0;
+animation: fadeUp 0.9s ease 0.8s forwards;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 14px;
+}
+
+.btn-primary {
+display: inline-block;
+padding: 18px 48px;
+background: var(–gold);
+color: var(–ink);
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+text-decoration: none;
+transition: all 0.3s ease;
+position: relative;
+overflow: hidden;
+}
+
+.btn-primary::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: var(–parchment);
+transform: translateX(-100%);
+transition: transform 0.3s ease;
+}
+
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary span { position: relative; z-index: 1; }
+
+.slots-note {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+color: var(–ember);
+letter-spacing: 0.15em;
+text-transform: uppercase;
+}
+
+/* ── HOOK SECTION ── */
+.hook {
+padding: 100px 24px;
+max-width: 720px;
+margin: 0 auto;
+text-align: center;
+position: relative;
+}
+
+.hook p {
+font-size: clamp(22px, 4vw, 34px);
+font-weight: 300;
+line-height: 1.5;
+color: var(–parchment);
+}
+
+.hook p strong {
+font-weight: 600;
+font-style: italic;
+color: var(–gold-light);
+}
+
+.hook p + p { margin-top: 28px; }
+
+.divider {
+width: 60px;
+height: 1px;
+background: var(–gold);
+margin: 60px auto;
+opacity: 0.5;
+}
+
+/* ── WHO THIS IS FOR ── */
+.for-you {
+padding: 80px 24px;
+background: var(–smoke);
+position: relative;
+}
+
+.for-you::before, .for-you::after {
+content: ‘’;
+position: absolute;
+left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.3;
+}
+
+.for-you::before { top: 0; }
+.for-you::after { bottom: 0; }
+
+.section-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.3em;
+color: var(–gold);
+text-transform: uppercase;
+text-align: center;
+margin-bottom: 48px;
+}
+
+.for-you-grid {
+max-width: 800px;
+margin: 0 auto;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 2px;
+}
+
+.for-item {
+padding: 32px 28px;
+background: rgba(255,255,255,0.02);
+border: 1px solid rgba(201,168,76,0.08);
+font-size: 19px;
+line-height: 1.5;
+font-style: italic;
+color: var(–parchment);
+transition: background 0.3s;
+}
+
+.for-item:hover { background: rgba(201,168,76,0.05); }
+
+.for-item::before {
+content: ‘→’;
+color: var(–gold);
+font-style: normal;
+margin-right: 10px;
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+}
+
+/* ── READINGS ── */
+.readings {
+padding: 100px 24px;
+max-width: 900px;
+margin: 0 auto;
+}
+
+.readings-header {
+text-align: center;
+margin-bottom: 64px;
+}
+
+.readings-header h2 {
+font-size: clamp(36px, 6vw, 60px);
+font-weight: 300;
+line-height: 1.1;
+}
+
+.readings-header h2 em { font-style: italic; color: var(–gold-light); }
+
+.reading-card {
+display: grid;
+grid-template-columns: 1fr auto;
+gap: 24px;
+align-items: start;
+padding: 40px 0;
+border-bottom: 1px solid rgba(201,168,76,0.15);
+transition: all 0.3s;
+}
+
+.reading-card:first-of-type { border-top: 1px solid rgba(201,168,76,0.15); }
+
+.reading-card.featured {
+background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%);
+padding: 40px 32px;
+border: 1px solid rgba(201,168,76,0.25);
+margin-bottom: 8px;
+}
+
+.featured-tag {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.3em;
+text-transform: uppercase;
+color: var(–ink);
+background: var(–gold);
+padding: 4px 12px;
+display: inline-block;
+margin-bottom: 16px;
+}
+
+.reading-name {
+font-size: clamp(24px, 4vw, 34px);
+font-weight: 300;
+line-height: 1.1;
+margin-bottom: 12px;
+}
+
+.reading-name em { font-style: italic; color: var(–gold-light); }
+
+.reading-desc {
+font-size: 17px;
+color: var(–mist);
+line-height: 1.6;
+max-width: 520px;
+font-style: italic;
+}
+
+.reading-what {
+margin-top: 16px;
+font-size: 15px;
+color: rgba(245,240,232,0.6);
+font-family: ‘DM Mono’, monospace;
+line-height: 1.8;
+}
+
+.reading-price {
+text-align: right;
+white-space: nowrap;
+}
+
+.price-amount {
+font-size: clamp(28px, 5vw, 42px);
+font-weight: 600;
+color: var(–gold);
+display: block;
+line-height: 1;
+}
+
+.price-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.2em;
+color: var(–mist);
+text-transform: uppercase;
+display: block;
+margin-top: 6px;
+}
+
+.book-link {
+display: inline-block;
+margin-top: 20px;
+padding: 12px 28px;
+border: 1px solid var(–gold);
+color: var(–gold);
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+text-decoration: none;
+transition: all 0.3s;
+white-space: nowrap;
+}
+
+.book-link:hover {
+background: var(–gold);
+color: var(–ink);
+}
+
+/* ── HOW IT WORKS ── */
+.how {
+padding: 100px 24px;
+background: var(–smoke);
+position: relative;
+}
+
+.how::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.3;
+}
+
+.how-inner {
+max-width: 700px;
+margin: 0 auto;
+text-align: center;
+}
+
+.how h2 {
+font-size: clamp(32px, 5vw, 52px);
+font-weight: 300;
+margin-bottom: 60px;
+}
+
+.how h2 em { font-style: italic; color: var(–gold-light); }
+
+.steps {
+display: flex;
+flex-direction: column;
+gap: 0;
+text-align: left;
+}
+
+.step {
+display: grid;
+grid-template-columns: 48px 1fr;
+gap: 24px;
+padding: 32px 0;
+border-bottom: 1px solid rgba(201,168,76,0.1);
+align-items: start;
+}
+
+.step-num {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+letter-spacing: 0.1em;
+color: var(–gold);
+padding-top: 4px;
+}
+
+.step-content h3 {
+font-size: 22px;
+font-weight: 400;
+margin-bottom: 8px;
+}
+
+.step-content p {
+font-size: 17px;
+color: var(–mist);
+font-style: italic;
+line-height: 1.6;
+}
+
+/* ── PROOF ── */
+.proof {
+padding: 100px 24px;
+max-width: 900px;
+margin: 0 auto;
+}
+
+.proof-header {
+text-align: center;
+margin-bottom: 60px;
+}
+
+.proof-header h2 {
+font-size: clamp(32px, 5vw, 52px);
+font-weight: 300;
+}
+
+.proof-header h2 em { font-style: italic; color: var(–gold-light); }
+
+.testimonials {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 2px;
+}
+
+.testi {
+padding: 36px 32px;
+background: rgba(255,255,255,0.02);
+border: 1px solid rgba(201,168,76,0.08);
+font-style: italic;
+font-size: 18px;
+line-height: 1.7;
+color: var(–parchment);
+position: relative;
+}
+
+.testi::before {
+content: ‘”’;
+position: absolute;
+top: 16px; left: 24px;
+font-size: 60px;
+color: var(–gold);
+opacity: 0.2;
+line-height: 1;
+font-style: normal;
+}
+
+.testi-name {
+display: block;
+margin-top: 20px;
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(–gold);
+font-style: normal;
+}
+
+/* ── FAQ ── */
+.faq {
+padding: 100px 24px;
+background: var(–smoke);
+position: relative;
+}
+
+.faq::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.3;
+}
+
+.faq-inner {
+max-width: 680px;
+margin: 0 auto;
+}
+
+.faq h2 {
+font-size: clamp(32px, 5vw, 52px);
+font-weight: 300;
+margin-bottom: 56px;
+text-align: center;
+}
+
+.faq h2 em { font-style: italic; color: var(–gold-light); }
+
+.faq-item {
+padding: 28px 0;
+border-bottom: 1px solid rgba(201,168,76,0.12);
+}
+
+.faq-q {
+font-size: 20px;
+font-weight: 400;
+margin-bottom: 12px;
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+align-items: start;
+gap: 16px;
+}
+
+.faq-q::after {
+content: ‘+’;
+font-family: ‘DM Mono’, monospace;
+color: var(–gold);
+font-size: 18px;
+flex-shrink: 0;
+}
+
+.faq-a {
+font-size: 17px;
+color: var(–mist);
+font-style: italic;
+line-height: 1.7;
+}
+
+/* ── FINAL CTA ── */
+.final-cta {
+padding: 120px 24px;
+text-align: center;
+background: radial-gradient(ellipse at 50% 60%, #1e1208 0%, var(–ink) 70%);
+position: relative;
+}
+
+.final-cta::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.4;
+}
+
+.final-cta h2 {
+font-size: clamp(36px, 7vw, 72px);
+font-weight: 300;
+line-height: 1.1;
+max-width: 700px;
+margin: 0 auto 20px;
+}
+
+.final-cta h2 em { font-style: italic; color: var(–gold-light); }
+
+.final-cta p {
+font-size: 20px;
+color: var(–mist);
+font-style: italic;
+margin-bottom: 48px;
+max-width: 480px;
+margin-left: auto;
+margin-right: auto;
+}
+
+.final-cta .slots-note { margin-top: 20px; }
+
+/* ── FOOTER ── */
+footer {
+padding: 40px 24px;
+text-align: center;
+border-top: 1px solid rgba(201,168,76,0.1);
+}
+
+footer p {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+letter-spacing: 0.15em;
+color: var(–mist);
+text-transform: uppercase;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(24px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+opacity: 0;
+transform: translateY(30px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+/* ── MOBILE ── */
+@media (max-width: 640px) {
+.for-you-grid { grid-template-columns: 1fr; }
+.testimonials { grid-template-columns: 1fr; }
+.reading-card { grid-template-columns: 1fr; }
+.reading-price { text-align: left; }
+.reading-card.featured { padding: 32px 20px; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HERO -->
+
+<section class="hero">
+  <p class="eyebrow">Shally Reads Tarot</p>
+  <h1>Your gut is<br><em>already talking.</em></h1>
+  <p class="hero-sub">You just need someone who can hear it clearly — and tell you exactly what it's saying.</p>
+  <div class="hero-cta">
+    <a href="#readings" class="btn-primary"><span>Book Your Reading</span></a>
+    <p class="slots-note">⚠ Limited personal reading slots open this month</p>
+  </div>
+</section>
+
+<!-- HOOK -->
+
+<section class="hook">
+  <p class="reveal">You've been sitting with that situation. Turning it over. Asking the same question in ten different ways hoping a different answer shows up.</p>
+  <p class="reveal">It hasn't. Because <strong>the answer isn't in your head.</strong> It never was.</p>
+  <p class="reveal">Tarot doesn't predict your future. It shows you what's already true — the thing you've been too scared, too busy, or too hopeful to say out loud.</p>
+  <p class="reveal"><strong>That's what I do.</strong> I read it. I say it. And something in you exhales.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHO THIS IS FOR -->
+
+<section class="for-you">
+  <p class="section-label reveal">This reading is for you if —</p>
+  <div class="for-you-grid reveal">
+    <div class="for-item">You're making a decision and your body already knows the answer but your brain keeps second-guessing</div>
+    <div class="for-item">Something shifted in your life and you can't tell if it's an ending or a beginning</div>
+    <div class="for-item">You're tired of asking people who don't have your kind of clarity</div>
+    <div class="for-item">You've been circling the same situation for months and you need someone to just say it</div>
+    <div class="for-item">Something feels off and you can't name it yet</div>
+    <div class="for-item">You're in a season of transition and you want to move with intention, not just survive it</div>
+  </div>
+</section>
+
+<!-- READINGS -->
+
+<section class="readings" id="readings">
+  <div class="readings-header reveal">
+    <p class="section-label">The Readings</p>
+    <h2>Choose what<br><em>you need right now</em></h2>
+  </div>
+
+  <!-- FEATURED -->
+
+  <div class="reading-card featured reveal">
+    <div>
+      <span class="featured-tag">Most Popular · Full Experience</span>
+      <h3 class="reading-name">The <em>3-in-1</em> Reading</h3>
+      <p class="reading-desc">Love. Career. Spirit. All three areas of your life, read together — because nothing happens in isolation.</p>
+      <p class="reading-what">
+        What's actually going on in your relationships / What's blocking or building your career / What your spirit is calling you toward right now
+      </p>
+    </div>
+    <div class="reading-price">
+      <span class="price-amount">₦80k</span>
+      <span class="price-label">Full Reading</span>
+      <br>
+      <a href="#book" class="book-link">Book This</a>
+    </div>
+  </div>
+
+  <!-- GENERAL LIFE -->
+
+  <div class="reading-card reveal">
+    <div>
+      <h3 class="reading-name"><em>General Life</em> Reading</h3>
+      <p class="reading-desc">A broad, honest look at the energy around your life right now. Where you are, what's coming, what needs your attention.</p>
+    </div>
+    <div class="reading-price">
+      <span class="price-amount">₦30k</span>
+      <span class="price-label">General</span>
+      <br>
+      <a href="#book" class="book-link">Book This</a>
+    </div>
+  </div>
+
+  <!-- CAREER -->
+
+  <div class="reading-card reveal">
+    <div>
+      <h3 class="reading-name"><em>Career</em> Reading</h3>
+      <p class="reading-desc">Your work, your money, your next move. Where is this going and what do you need to know to get there faster?</p>
+    </div>
+    <div class="reading-price">
+      <span class="price-amount">₦25k</span>
+      <span class="price-label">Focused</span>
+      <br>
+      <a href="#book" class="book-link">Book This</a>
+    </div>
+  </div>
+
+  <!-- LOVE -->
+
+  <div class="reading-card reveal">
+    <div>
+      <h3 class="reading-name"><em>Love</em> Reading</h3>
+      <p class="reading-desc">The relationship, the situationship, the person you can't stop thinking about. Let's see what's really there.</p>
+    </div>
+    <div class="reading-price">
+      <span class="price-amount">₦25k</span>
+      <span class="price-label">Focused</span>
+      <br>
+      <a href="#book" class="book-link">Book This</a>
+    </div>
+  </div>
+
+  <!-- SPIRITUAL / ANCESTRAL -->
+
+  <div class="reading-card reveal">
+    <div>
+      <h3 class="reading-name"><em>Spiritual Guidance</em> & Ancestral Message</h3>
+      <p class="reading-desc">Something deeper is speaking. This reading opens the channel — what your ancestors want you to know, what your higher self is asking you to see.</p>
+    </div>
+    <div class="reading-price">
+      <span class="price-amount">₦35k</span>
+      <span class="price-label">Spiritual</span>
+      <br>
+      <a href="#book" class="book-link">Book This</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="how">
+  <div class="how-inner">
+    <h2 class="reveal">How this <em>actually works</em></h2>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="step-num">01 —</span>
+        <div class="step-content">
+          <h3>Pick your reading & pay</h3>
+          <p>Choose the reading that matches where you are right now. Pay to secure your slot. Simple.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <span class="step-num">02 —</span>
+        <div class="step-content">
+          <h3>Send your questions</h3>
+          <p>After payment, you'll get a prompt asking what you want clarity on. Be as specific or as open as you want — both work.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <span class="step-num">03 —</span>
+        <div class="step-content">
+          <h3>I read. I record. I send.</h3>
+          <p>Your reading is delivered within 48 hours — video or written, depending on your preference. Nothing generic. Everything specific to you.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <span class="step-num">04 —</span>
+        <div class="step-content">
+          <h3>You exhale.</h3>
+          <p>That thing you've been holding? You'll know what to do with it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+
+<section class="proof">
+  <div class="proof-header reveal">
+    <p class="section-label">What they said after</p>
+    <h2>Real people,<br><em>real clarity</em></h2>
+  </div>
+  <div class="testimonials">
+    <div class="testi reveal">
+      I was not expecting it to be this accurate. She literally described a situation I hadn't told anyone about. I had to pause the video three times.
+      <span class="testi-name">— Client, 3-in-1 Reading</span>
+    </div>
+    <div class="testi reveal">
+      My reading gave me the push I needed to finally make the decision I'd been sitting with for six months. Worth every kobo.
+      <span class="testi-name">— Client, Career Reading</span>
+    </div>
+    <div class="testi reveal">
+      She doesn't sugarcoat and she doesn't scare you either. It's just honest. I felt so seen.
+      <span class="testi-name">— Client, Love Reading</span>
+    </div>
+    <div class="testi reveal">
+      The ancestral reading was something else entirely. I'm still processing it weeks later.
+      <span class="testi-name">— Client, Ancestral Reading</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+
+<section class="faq">
+  <div class="faq-inner">
+    <h2 class="reveal">Before you <em>ask —</em></h2>
+    <div class="faq-item reveal">
+      <p class="faq-q">Do I have to believe in tarot for it to work?</p>
+      <p class="faq-a">Not at all. You just have to be open. Tarot works with energy and pattern — skeptics get accurate readings all the time. Your belief doesn't change what the cards say.</p>
+    </div>
+    <div class="faq-item reveal">
+      <p class="faq-q">How do I receive my reading?</p>
+      <p class="faq-a">Via video or written — your choice. Delivered within 48 hours of your questions coming in. You'll be able to revisit it as many times as you need.</p>
+    </div>
+    <div class="faq-item reveal">
+      <p class="faq-q">What if I don't have a specific question?</p>
+      <p class="faq-a">That's fine. "Just tell me what you see" is a completely valid brief. The cards will go where they need to go.</p>
+    </div>
+    <div class="faq-item reveal">
+      <p class="faq-q">How many slots are open per month?</p>
+      <p class="faq-a">Personal readings are limited. When they're full, they're full — the waitlist opens for the following month. Book now if you're ready.</p>
+    </div>
+    <div class="faq-item reveal">
+      <p class="faq-q">Is this confidential?</p>
+      <p class="faq-a">Completely. What you share and what comes up in your reading stays between us.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+
+<section class="final-cta" id="book">
+  <h2 class="reveal">Your gut has been<br><em>trying to tell you something.</em></h2>
+  <p class="reveal">Let's find out what it is.</p>
+  <div class="reveal">
+    <a href="#readings" class="btn-primary"><span>Book Your Reading Now</span></a>
+    <p class="slots-note" style="margin-top:16px;">⚠ Limited slots available this month — once they're gone, waitlist only</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <p>Shally Reads Tarot &nbsp;·&nbsp; Personal readings by appointment &nbsp;·&nbsp; @ShallyReadsTarot</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
